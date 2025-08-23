@@ -1,42 +1,39 @@
 package com.example.academic.controller;
 
-import com.example.academic.entities.Cursos;
+import com.example.academic.DTOS.CursosDTO;
 import com.example.academic.service.CursosService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/cursos")
 public class CursosController {
 
-    @Autowired
-    private CursosService cursosService;
+    private final CursosService cursosService;
+
+    public CursosController(CursosService cursosService) {
+        this.cursosService = cursosService;
+    }
 
     @GetMapping
-    public List<Cursos> listar() {
-        return cursosService.listarTodos();
+    public List<CursosDTO> listarTodos(@RequestParam(required = false) String nombre) {
+        return cursosService.listarConFiltro(nombre);
     }
 
     @GetMapping("/{id}")
-    public Optional<Cursos> obtener(@PathVariable Integer id) {
-        return cursosService.obtenerPorId(id);
+    public CursosDTO obtenerPorId(@PathVariable Integer id) {
+        return cursosService.obtenerPorId(id)
+                .orElseThrow(() -> new RuntimeException("Curso no encontrado"));
     }
 
     @PostMapping
-    public Cursos crear(@RequestBody Cursos curso) {
-        return cursosService.guardar(curso);
+    public CursosDTO crear(@RequestBody CursosDTO dto) {
+        return cursosService.guardar(dto);
     }
 
     @DeleteMapping("/{id}")
     public void eliminar(@PathVariable Integer id) {
         cursosService.eliminar(id);
-    }
-
-    @GetMapping("/buscar")
-    public Cursos buscarPorNombre(@RequestParam String nombre) {
-        return cursosService.buscarPorNombre(nombre);
     }
 }

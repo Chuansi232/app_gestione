@@ -1,47 +1,41 @@
 package com.example.academic.controller;
 
-import com.example.academic.entities.Profesores;
+import com.example.academic.DTOS.ProfesoresDTO;
 import com.example.academic.service.ProfesoresService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/profesores")
 public class ProfesoresController {
 
-    @Autowired
-    private ProfesoresService profesoresService;
+    private final ProfesoresService profesoresService;
+
+    public ProfesoresController(ProfesoresService profesoresService) {
+        this.profesoresService = profesoresService;
+    }
 
     @GetMapping
-    public List<Profesores> listar() {
-        return profesoresService.listarTodos();
+    public List<ProfesoresDTO> listarTodos(
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) String apellido) {
+        return profesoresService.listarConFiltro(nombre, apellido);
     }
 
     @GetMapping("/{id}")
-    public Optional<Profesores> obtener(@PathVariable Integer id) {
-        return profesoresService.obtenerPorId(id);
+    public ProfesoresDTO obtenerPorId(@PathVariable Integer id) {
+        return profesoresService.obtenerPorId(id)
+                .orElseThrow(() -> new RuntimeException("Profesor no encontrado"));
     }
 
     @PostMapping
-    public Profesores crear(@RequestBody Profesores profesor) {
-        return profesoresService.guardar(profesor);
+    public ProfesoresDTO crear(@RequestBody ProfesoresDTO dto) {
+        return profesoresService.guardar(dto);
     }
 
     @DeleteMapping("/{id}")
     public void eliminar(@PathVariable Integer id) {
         profesoresService.eliminar(id);
-    }
-
-    @GetMapping("/buscar-nombre")
-    public List<Profesores> buscarPorNombre(@RequestParam String nombre) {
-        return profesoresService.buscarPorNombre(nombre);
-    }
-
-    @GetMapping("/buscar-apellido")
-    public List<Profesores> buscarPorApellido(@RequestParam String apellido) {
-        return profesoresService.buscarPorApellido(apellido);
     }
 }

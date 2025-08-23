@@ -1,54 +1,41 @@
 package com.example.academic.controller;
 
-import com.example.academic.entities.Asignaciones;
-import com.example.academic.entities.Cursos;
-import com.example.academic.entities.Profesores;
+import com.example.academic.DTOS.AsignacionesDTO;
 import com.example.academic.service.AsignacionesService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/asignaciones")
 public class AsignacionesController {
 
-    @Autowired
-    private AsignacionesService asignacionesService;
+    private final AsignacionesService asignacionesService;
+
+    public AsignacionesController(AsignacionesService asignacionesService) {
+        this.asignacionesService = asignacionesService;
+    }
 
     @GetMapping
-    public List<Asignaciones> listar() {
-        return asignacionesService.listarTodas();
+    public List<AsignacionesDTO> listarTodos(
+            @RequestParam(required = false) Integer profesorId,
+            @RequestParam(required = false) Integer cursoId) {
+        return asignacionesService.listarConFiltro(profesorId, cursoId);
     }
 
     @GetMapping("/{id}")
-    public Optional<Asignaciones> obtener(@PathVariable Integer id) {
-        return asignacionesService.obtenerPorId(id);
+    public AsignacionesDTO obtenerPorId(@PathVariable Integer id) {
+        return asignacionesService.obtenerPorId(id)
+                .orElseThrow(() -> new RuntimeException("Asignación no encontrada"));
     }
 
     @PostMapping
-    public Asignaciones crear(@RequestBody Asignaciones asignacion) {
-        return asignacionesService.guardar(asignacion);
+    public AsignacionesDTO crear(@RequestBody AsignacionesDTO dto) {
+        return asignacionesService.guardar(dto);
     }
 
     @DeleteMapping("/{id}")
     public void eliminar(@PathVariable Integer id) {
         asignacionesService.eliminar(id);
-    }
-
-    @GetMapping("/por-profesor")
-    public List<Asignaciones> porProfesor(@RequestBody Profesores profesor) {
-        return asignacionesService.buscarPorProfesor(profesor);
-    }
-
-    @GetMapping("/por-curso")
-    public List<Asignaciones> porCurso(@RequestBody Cursos curso) {
-        return asignacionesService.buscarPorCurso(curso);
-    }
-
-    @PostMapping("/existe")
-    public boolean existe(@RequestBody Asignaciones asignacion) {
-        return asignacionesService.existe(asignacion.getProfesor(), asignacion.getCurso());
     }
 }

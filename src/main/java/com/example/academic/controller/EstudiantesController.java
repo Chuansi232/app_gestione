@@ -1,47 +1,41 @@
 package com.example.academic.controller;
 
-import com.example.academic.entities.Estudiantes;
+import com.example.academic.DTOS.EstudiantesDTO;
 import com.example.academic.service.EstudiantesService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/estudiantes")
 public class EstudiantesController {
 
-    @Autowired
-    private EstudiantesService estudiantesService;
+    private final EstudiantesService estudiantesService;
+
+    public EstudiantesController(EstudiantesService estudiantesService) {
+        this.estudiantesService = estudiantesService;
+    }
 
     @GetMapping
-    public List<Estudiantes> listar() {
-        return estudiantesService.listarTodos();
+    public List<EstudiantesDTO> listarTodos(
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) String apellido) {
+        return estudiantesService.listarConFiltro(nombre, apellido);
     }
 
     @GetMapping("/{id}")
-    public Optional<Estudiantes> obtener(@PathVariable Integer id) {
-        return estudiantesService.obtenerPorId(id);
+    public EstudiantesDTO obtenerPorId(@PathVariable Integer id) {
+        return estudiantesService.obtenerPorId(id)
+                .orElseThrow(() -> new RuntimeException("Estudiante no encontrado"));
     }
 
     @PostMapping
-    public Estudiantes crear(@RequestBody Estudiantes estudiante) {
-        return estudiantesService.guardar(estudiante);
+    public EstudiantesDTO crear(@RequestBody EstudiantesDTO dto) {
+        return estudiantesService.guardar(dto);
     }
 
     @DeleteMapping("/{id}")
     public void eliminar(@PathVariable Integer id) {
         estudiantesService.eliminar(id);
-    }
-
-    @GetMapping("/buscar-nombre")
-    public List<Estudiantes> buscarPorNombre(@RequestParam String nombre) {
-        return estudiantesService.buscarPorNombre(nombre);
-    }
-
-    @GetMapping("/buscar-apellido")
-    public List<Estudiantes> buscarPorApellido(@RequestParam String apellido) {
-        return estudiantesService.buscarPorApellido(apellido);
     }
 }
